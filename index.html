@@ -22,6 +22,9 @@
             margin: auto;
             padding: 20px;
         }
+        .room {
+            display: none;
+        }
         .task {
             background: white;
             padding: 15px;
@@ -29,9 +32,7 @@
             border-radius: 8px;
             border-left: 5px solid #c19a4a;
         }
-        .hidden {
-            display: none;
-        }
+        .hidden { display: none; }
         #timer {
             font-size: 28px;
             text-align: center;
@@ -53,163 +54,632 @@
 
 <header>
     <h1>Arany János – Szabadulószoba</h1>
-    <p>10 feladat • 20 perc • Segítség automatikusan megjelenik, ha túl sokat gondolkodtok!</p>
+    <p>20 percetek van kijutni! A feladatok 20 mp után segítséget adnak.</p>
 </header>
 
 <main>
+    <div id="timer">20:00</div>
 
-<div id="timer">20:00</div>
+    <!-- ------------------- GYERMEKKOR SZOBÁJA ------------------- -->
 
-<!-- FELADATOK AUTOMATIKUS SEGÍTSÉGGEL -->
+    <section id="room1" class="room" style="display:block;">
+        <h2>🗝️ Gyermekkor szobája</h2>
+        <p>A szoba tele van régi tárgyakkal, családi képekkel. A kijutáshoz oldd meg a feladatokat!</p>
 
-<div id="task1" class="task">
-    <h2>1. feladat – Születés</h2>
-    <p>Melyik évben született Arany János?</p>
-    <input id="a1">
-    <button onclick="check(1, '1817')">Ellenőrzés</button>
-    <p id="f1"></p>
-    <p id="h1" class="help hidden">Segítség: A 19. század elején, 1810-es évek elején született.</p>
-</div>
+        <!-- Feladat 1 -->
+        <div class="task" id="t1">
+            <h3>Hol született Arany János?</h3>
+            <p>Válassz egy lehetőséget!</p>
 
-<div id="task2" class="task hidden">
-    <h2>2. feladat – Csodaszarvas testvérek</h2>
-    <p>Hogy hívták a két testvért a *Rege a csodaszarvasról* mondában?</p>
-    <p>(Írd be így: Név1 és Név2)</p>
-    <input id="a2">
-    <button onclick="check(2, 'hunor és magor')">Ellenőrzés</button>
-    <p id="f2"></p>
-    <p id="h2" class="help hidden">Segítség: Ők a magyarok ősei.</p>
-</div>
+            <select id="a1">
+                <option value="">-- válassz --</option>
+                <option>Nagyszalonta</option>
+                <option>Debrecen</option>
+                <option>Karcag</option>
+                <option>Pest</option>
+            </select>
 
-<div id="task3" class="task hidden">
-    <h2>3. feladat – Toldi fegyvere</h2>
-    <p>Mi volt Toldi Miklós fegyvere, amikor legyőzte a cseh vitézt?</p>
-    <input id="a3">
-    <button onclick="check(3, 'dorong')">Ellenőrzés</button>
-    <p id="f3"></p>
-    <p id="h3" class="help hidden">Segítség: Egy nagy farúd volt.</p>
-</div>
+            <button onclick="checkMC(1, 'Nagyszalonta')">Ellenőrzés</button>
+            <p id="f1"></p>
+            <p id="h1" class="help hidden">Segítség: A mai Románia területén található város.</p>
+        </div>
 
-<div id="task4" class="task hidden">
-    <h2>4. feladat – Arany foglalkozása</h2>
-    <p>Mi volt Arany János foglalkozása a költés mellett?</p>
-    <input id="a4">
-    <button onclick="check(4, 'tanár')">Ellenőrzés</button>
-    <p id="f4"></p>
-    <p id="h4" class="help hidden">Segítség: Nagykőrösön is ezt csinálta.</p>
-</div>
+        <!-- Feladat 2 -->
+        <div class="task" id="t2" style="display:none;">
+            <h3>Igaz vagy hamis?</h3>
 
-<div id="task5" class="task hidden">
-    <h2>5. feladat – Toldi műfaja</h2>
-    <p>Milyen műfajú a *Toldi* első része?</p>
-    <input id="a5">
-    <button onclick="check(5, 'elbeszélő költemény')">Ellenőrzés</button>
-    <p id="f5"></p>
-    <p id="h5" class="help hidden">Segítség: Versben írt történet.</p>
-</div>
+            <p>Arany János 1817-ben született.</p>
+            <select id="a2_1">
+                <option value="">-- válassz --</option>
+                <option>Igaz</option>
+                <option>Hamis</option>
+            </select>
 
-<div id="task6" class="task hidden">
-    <h2>6. feladat – Csodaszarvas állat</h2>
-    <p>Milyen állat vezeti Hunorékat a mondában?</p>
-    <input id="a6">
-    <button onclick="check(6, 'szarvas')">Ellenőrzés</button>
-    <p id="f6"></p>
-    <p id="h6" class="help hidden">Segítség: A címben is benne van.</p>
-</div>
+            <p>Gyermekkorában Budapesten élt.</p>
+            <select id="a2_2">
+                <option value="">-- válassz --</option>
+                <option>Igaz</option>
+                <option>Hamis</option>
+            </select>
 
-<div id="task7" class="task hidden">
-    <h2>7. feladat – Ballada meghatározása</h2>
-    <p>Mi a ballada?</p>
-    <input id="a7">
-    <button onclick="check(7, 'drámai költemény')">Ellenőrzés</button>
-    <p id="f7"></p>
-    <p id="h7" class="help hidden">Segítség: Rövid, párbeszédes történet.</p>
-</div>
+            <button onclick="checkIHMini(2, ['Igaz','Hamis'])">Ellenőrzés</button>
+            <p id="f2"></p>
+            <p id="h2" class="help hidden">Segítség: Arany vidéki környezetben nőtt fel.</p>
+        </div>
 
-<div id="task8" class="task hidden">
-    <h2>8. feladat – Toldi ereje</h2>
-    <p>Mit dobott ki Toldi a malom udvarára, amikor mérges lett?</p>
-    <input id="a8">
-    <button onclick="check(8, 'malomkövet')">Ellenőrzés</button>
-    <p id="f8"></p>
-    <p id="h8" class="help hidden">Segítség: Kör alakú, nehéz tárgy.</p>
-</div>
+        <!-- SZOBKULCS -->
+        <div class="task" id="t3" style="display:none;">
+            <h3>🔐 Szobakulcs</h3>
+            <p>Írd be a születési helyet ékezet nélkül!</p>
 
-<div id="task9" class="task hidden">
-    <h2>9. feladat – „Gondolta a fene!”</h2>
-    <p>Melyik Arany műhöz kötődik a mondás?</p>
-    <input id="a9">
-    <button onclick="check(9, 'bolond istók')">Ellenőrzés</button>
-    <p id="f9"></p>
-    <p id="h9" class="help hidden">Segítség: A címében egy csintalan ember szerepel.</p>
-</div>
+            <input id="a3">
+            <button onclick="checkKey(3, 'NAGYSZALONTA', 'room2')">Tovább a következő szobába</button>
 
-<div id="task10" class="task hidden">
-    <h2>10. feladat – Toldi helyszíne</h2>
-    <p>Hol játszódik a *Toldi* történetének eleje?</p>
-    <input id="a10">
-    <button onclick="finish()">Ellenőrzés</button>
-    <p id="f10"></p>
-    <p id="h10" class="help hidden">Segítség: Alföldi falu, a szereplő neve is innen ered.</p>
-</div>
+            <p id="f3"></p>
+            <p id="h3" class="help hidden">Segítség: nagy + szalonta → egybe írva.</p>
+        </div>
+    </section>
+``
+<!-- ------------------- 2. SZÓBA – ELSŐ KÖTETEK TERME ------------------- -->
 
-<div id="end" class="task hidden">
-    <h2>🎉 Gratulálunk! Sikeresen kijutottatok!</h2>
-    <p>Mind a 10 feladatot megoldottátok!</p>
-</div>
+<section id="room2" class="room">
+    <h2>📚 Első kötetek terme</h2>
+    <p>A polcokon poros könyvek sorakoznak. Keresd meg Arany első sikerének titkát!</p>
 
-</main>
+    <!-- Feladat 1 -->
+    <div class="task" id="t4">
+        <h3>Melyik műve hozta meg Arany János első nagy sikerét?</h3>
+        <p>Válassz egy lehetőséget!</p>
 
+        <select id="a4">
+            <option value="">-- válassz --</option>
+            <option>Toldi</option>
+            <option>A walesi bárdok</option>
+            <option>Családi kör</option>
+            <option>Szondi két apródja</option>
+        </select>
+
+        <button onclick="checkMC(4, 'Toldi')">Ellenőrzés</button>
+        <p id="f4"></p>
+        <p id="h4" class="help hidden">Segítség: Petőfi ajánlotta be a művet a Kisfaludy Társasághoz.</p>
+    </div>
+
+    <!-- Feladat 2 -->
+    <div class="task" id="t5" style="display:none;">
+        <h3>Igaz vagy hamis?</h3>
+
+        <p>A Toldi elnyerte a Kisfaludy Társaság pályadíját.</p>
+        <select id="a5_1">
+            <option value="">-- válassz --</option>
+            <option>Igaz</option>
+            <option>Hamis</option>
+        </select>
+
+        <p>A Toldi szerelme volt Arany első nagy műve.</p>
+        <select id="a5_2">
+            <option value="">-- válassz --</option>
+            <option>Igaz</option>
+            <option>Hamis</option>
+        </select>
+
+        <button onclick="checkIHMini(5, ['Igaz','Hamis'])">Ellenőrzés</button>
+        <p id="f5"></p>
+        <p id="h5" class="help hidden">Segítség: A Toldi szerelme jóval később készült.</p>
+    </div>
+
+    <!-- Szobakulcs -->
+    <div class="task" id="t6" style="display:none;">
+        <h3>🔐 Szobakulcs</h3>
+        <p>Írd be a legsikeresebb korai mű címét ékezet nélkül!</p>
+
+        <input id="a6">
+        <button onclick="checkKey(6, 'TOLDI', 'room3')">Tovább a következő szobába</button>
+
+        <p id="f6"></p>
+        <p id="h6" class="help hidden">Segítség: A mű címe 5 betű.</p>
+    </div>
+</section>
+<!-- ------------------- 3. SZÓBA – TOLDI TITKOS KAMRÁJA ------------------- -->
+
+<section id="room3" class="room">
+    <h2>🎭 A Toldi titkos kamrája</h2>
+    <p>A falakon Toldi Miklós képei függnek. A szoba közepén egy láda áll – csak akkor nyílik, ha megoldod a feladatokat!</p>
+
+    <!-- Feladat 1 -->
+    <div class="task" id="t7">
+        <h3>Mely művek tartoznak a Toldi-trilógiához?</h3>
+        <p>Több helyes választ is megjelölhetsz.</p>
+
+        <label><input type="checkbox" name="a7" value="Toldi"> Toldi</label><br>
+        <label><input type="checkbox" name="a7" value="Toldi estéje"> Toldi estéje</label><br>
+        <label><input type="checkbox" name="a7" value="Toldi szerelme"> Toldi szerelme</label><br>
+        <label><input type="checkbox" name="a7" value="Buda halála"> Buda halála</label><br><br>
+
+        <button onclick="checkToldiTriad()">Ellenőrzés</button>
+        <p id="f7"></p>
+        <p id="h7" class="help hidden">Segítség: három mű alkotja a trilógiát, és mindegyik Toldi életének egy korszakát mutatja be.</p>
+    </div>
+
+    <!-- Feladat 2 -->
+    <div class="task" id="t8" style="display:none;">
+        <h3>Mi a trilógia középső részének címe?</h3>
+        <p>A teljes címet is beírhatod.</p>
+
+        <input id="a8">
+        <button onclick="checkText(8, ['Toldi szerelme', 'szerelme'])">Ellenőrzés</button>
+
+        <p id="f8"></p>
+        <p id="h8" class="help hidden">Segítség: a cím utolsó szava „szerelme”.</p>
+    </div>
+
+    <!-- Szobakulcs -->
+    <div class="task" id="t9" style="display:none;">
+        <h3>🔐 Szobakulcs</h3>
+        <p>Írd be a középső rész címének utolsó szavát ékezet nélkül!</p>
+
+        <input id="a9">
+        <button onclick="checkKey(9, 'SZERELME', 'room4')">Tovább a levelezések folyosójára</button>
+
+        <p id="f9"></p>
+        <p id="h9" class="help hidden">Segítség: szerelme → SZERELME.</p>
+    </div>
+</section>
+<!-- ------------------- 4. SZÓBA – LEVELEZÉSEK FOLYOSÓJA ------------------- -->
+
+<section id="room4" class="room">
+    <h2>✉️ A levelezések folyosója</h2>
+    <p>A folyosó falain levelek sorakoznak híres nevekkel. Oldd meg a feladatokat, hogy továbbjuss!</p>
+
+    <!-- Feladat 1 (MC) -->
+    <div class="task" id="t10">
+        <h3>Kivel levelezett rendszeresen Arany János?</h3>
+        <p>Válassz egy lehetőséget!</p>
+
+        <select id="a10">
+            <option value="">-- válassz --</option>
+            <option>Jókai Mór</option>
+            <option>Petőfi Sándor</option>
+            <option>Vörösmarty Mihály</option>
+            <option>Kazinczy Ferenc</option>
+        </select>
+
+        <button onclick="checkMC(10, 'Petőfi Sándor')">Ellenőrzés</button>
+        <p id="f10"></p>
+        <p id="h10" class="help hidden">Segítség: A barátságuk a magyar irodalom legendás fejezete.</p>
+    </div>
+
+    <!-- Feladat 2 (Igaz/Hamis mini) -->
+    <div class="task" id="t11" style="display:none;">
+        <h3>Igaz vagy hamis?</h3>
+
+        <p>Arany levelezései fontos forrásai a 19. századi magyar irodalomnak.</p>
+        <select id="a11_1">
+            <option value="">-- válassz --</option>
+            <option>Igaz</option>
+            <option>Hamis</option>
+        </select>
+
+        <p>Minden levelét latinul írta.</p>
+        <select id="a11_2">
+            <option value="">-- válassz --</option>
+            <option>Igaz</option>
+            <option>Hamis</option>
+        </select>
+
+        <button onclick="checkIHMini(11, ['Igaz','Hamis'])">Ellenőrzés</button>
+        <p id="f11"></p>
+        <p id="h11" class="help hidden">Segítség: Arany magyarul is sokat levelezett; a levelek irodalomtörténeti kincsek.</p>
+    </div>
+
+    <!-- Szobakulcs -->
+    <div class="task" id="t12" style="display:none;">
+        <h3>🔐 Szobakulcs</h3>
+        <p>Írd be a legismertebb levelezőtárs vezetéknevét ékezet nélkül!</p>
+
+        <input id="a12">
+        <button onclick="checkKey(12, 'PETOFI', 'room5')">Tovább a Kisfaludy Társaság szalonjába</button>
+
+        <p id="f12"></p>
+        <p id="h12" class="help hidden">Segítség: P‑vel kezdődik, í‑t ne írj – ékezet nélkül add meg!</p>
+    </div>
+</section>
+<!-- ------------------- 5. SZÓBA – KISFALUDY TÁRSASÁG SZALONJA ------------------- -->
+
+<section id="room5" class="room">
+    <h2>🏅 A Kisfaludy Társaság szalonja</h2>
+    <p>Elegáns szalonba lépsz, ahol díjak és oklevelek függnek a falon. Arany János életének fontos állomása ez!</p>
+
+    <!-- Feladat 1 – Többválasztós -->
+    <div class="task" id="t13">
+        <h3>Milyen elismerést kapott Arany János a Toldiért a Kisfaludy Társaságtól?</h3>
+        <p>Válassz egy lehetőséget!</p>
+
+        <select id="a13">
+            <option value="">-- válassz --</option>
+            <option>Pályadíj</option>
+            <option>Nobel-díj</option>
+            <option>Kossuth-díj</option>
+            <option>Széchenyi-díj</option>
+        </select>
+
+        <button onclick="checkMC(13, 'Pályadíj')">Ellenőrzés</button>
+        <p id="f13"></p>
+        <p id="h13" class="help hidden">Segítség: a mű megjelenésekor még nem létezett Nobel-díj.</p>
+    </div>
+
+    <!-- Feladat 2 – Párosítás (2 pár) -->
+    <div class="task" id="t14" style="display:none;">
+        <h3>Párosítsd Arany szerepeit a megfelelő intézményekkel!</h3>
+
+        <p><b>Kisfaludy Társaság</b> → 
+            <select id="a14_1">
+                <option value="">-- válassz --</option>
+                <option>Igazgató</option>
+                <option>Főtitkár</option>
+                <option>Tanár</option>
+                <option>Szerkesztő</option>
+            </select>
+        </p>
+
+        <p><b>Magyar Tudományos Akadémia</b> → 
+            <select id="a14_2">
+                <option value="">-- válassz --</option>
+                <option>Igazgató</option>
+                <option>Főtitkár</option>
+                <option>Tanár</option>
+                <option>Szerkesztő</option>
+            </select>
+        </p>
+
+        <button onclick="checkPairs(14, ['Igazgató', 'Főtitkár'])">Ellenőrzés</button>
+        <p id="f14"></p>
+        <p id="h14" class="help hidden">Segítség: Arany egyszerre volt vezető és akadémiai tisztségviselő.</p>
+    </div>
+
+    <!-- Szobakulcs -->
+    <div class="task" id="t15" style="display:none;">
+        <h3>🔐 Szobakulcs</h3>
+        <p>Írd be a kapott elismerés nevét ékezet nélkül!</p>
+
+        <input id="a15">
+        <button onclick="checkKey(15, 'PALYADIJ', 'room6')">Tovább a Margitszigeti dolgozószobába</button>
+
+        <p id="f15"></p>
+        <p id="h15" class="help hidden">Segítség: két szó egybeírva, ékezet nélkül.</p>
+    </div>
+</section>
+<!-- ------------------- 6. SZÓBA – MARGITSZIGETI DOLGOZÓSZOBA ------------------- -->
+
+<section id="room6" class="room">
+    <h2>🌳 Margitszigeti dolgozószoba</h2>
+    <p>Csendes, napsütötte szobába érsz. A tölgyfák alatt született Arany János egyik legfontosabb ciklusa…</p>
+
+    <!-- Feladat 1 (MC) -->
+    <div class="task" id="t16">
+        <h3>Melyik ciklus kötődik leginkább Arany margitszigeti korszakához?</h3>
+
+        <select id="a16">
+            <option value="">-- válassz --</option>
+            <option>A walesi bárdok</option>
+            <option>Őszikék</option>
+            <option>Toldi estéje</option>
+            <option>Ágnes asszony</option>
+        </select>
+
+        <button onclick="checkMC(16, 'Őszikék')">Ellenőrzés</button>
+        <p id="f16"></p>
+        <p id="h16" class="help hidden">Segítség: az öregség, elmúlás témája jellemzi.</p>
+    </div>
+
+    <!-- Feladat 2 (Igaz/Hamis mini) -->
+    <div class="task" id="t17" style="display:none;">
+        <h3>Igaz vagy hamis?</h3>
+
+        <p>Az Őszikék ciklusban az elmúlás témája jelenik meg.</p>
+        <select id="a17_1">
+            <option value="">-- válassz --</option>
+            <option>Igaz</option>
+            <option>Hamis</option>
+        </select>
+
+        <p>Az Őszikék csak egyetlen versből áll.</p>
+        <select id="a17_2">
+            <option value="">-- válassz --</option>
+            <option>Igaz</option>
+            <option>Hamis</option>
+        </select>
+
+        <button onclick="checkIHMini(17, ['Igaz','Hamis'])">Ellenőrzés</button>
+        <p id="f17"></p>
+        <p id="h17" class="help hidden">Segítség: több rövid, meghitt versből álló ciklusról van szó.</p>
+    </div>
+
+    <!-- Szobakulcs -->
+    <div class="task" id="t18" style="display:none;">
+        <h3>🔐 Szobakulcs</h3>
+        <p>Írd be a ciklus címét ékezet nélkül (egy szó)!</p>
+
+        <input id="a18">
+        <button onclick="checkKey(18, 'OSZIKEK', 'room7')">Tovább az utolsó évek szobájába</button>
+
+        <p id="f18"></p>
+        <p id="h18" class="help hidden">Segítség: ö + sz + i + k + é + k → ékezet nélkül.</p>
+    </div>
+</section>
+<!-- ------------------- 7. SZÓBA – AZ UTOLSÓ ÉVEK SZOBÁJA ------------------- -->
+
+<section id="room7" class="room">
+    <h2>🕯️ Az utolsó évek szobája</h2>
+    <p>Csendes, gyertyafényes szobába lépsz. A falon Arany utolsó kéziratai láthatók.</p>
+
+    <!-- Feladat 1 (MC) -->
+    <div class="task" id="t19">
+        <h3>Melyik évben hunyt el Arany János?</h3>
+
+        <select id="a19">
+            <option value="">-- válassz --</option>
+            <option>1875</option>
+            <option>1890</option>
+            <option>1882</option>
+            <option>1867</option>
+        </select>
+
+        <button onclick="checkMC(19, '1882')">Ellenőrzés</button>
+        <p id="f19"></p>
+        <p id="h19" class="help hidden">Segítség: a halála évszáma megegyezik az Őszikék korszak lezárásával.</p>
+    </div>
+
+    <!-- Feladat 2 (Párosítás 2 elemre) -->
+    <div class="task" id="t20" style="display:none;">
+        <h3>Párosítsd az eseményt a megfelelő időszakkal!</h3>
+
+        <p><b>Őszikék-korszak</b> → 
+            <select id="a20_1">
+                <option value="">-- válassz --</option>
+                <option>1865–1879</option>
+                <option>1877–1882</option>
+                <option>1882</option>
+            </select>
+        </p>
+
+        <p><b>Halála</b> → 
+            <select id="a20_2">
+                <option value="">-- válassz --</option>
+                <option>1865–1879</option>
+                <option>1877–1882</option>
+                <option>1882</option>
+            </select>
+        </p>
+
+        <button onclick="checkPairs(20, ['1877–1882', '1882'])">Ellenőrzés</button>
+        <p id="f20"></p>
+        <p id="h20" class="help hidden">Segítség: Arany az utolsó éveiben már visszavonultabban élt.</p>
+    </div>
+
+    <!-- Szobakulcs -->
+    <div class="task" id="t21" style="display:none;">
+        <h3>🔐 Szobakulcs</h3>
+        <p>Írd be Arany János halálának évszámát!</p>
+
+        <input id="a21">
+        <button onclick="checkKey(21, '1882', 'room8')">Tovább a Dicsőség termébe</button>
+
+        <p id="f21"></p>
+        <p id="h21" class="help hidden">Segítség: az előző feladatban már találkoztál vele.</p>
+    </div>
+</section>
+<!-- ------------------- 8. SZÓBA – DICSŐSÉG TERME ------------------- -->
+
+<section id="room8" class="room">
+    <h2>🏆 Dicsőség terme</h2>
+    <p>Az utolsó ajtón átlépve fény támad. Itt Arany János életművének legszebb darabjai ragyognak.</p>
+
+    <!-- Feladat 1 (MC) -->
+    <div class="task" id="t22">
+        <h3>Melyik mű NEM Arany János alkotása?</h3>
+
+        <select id="a22">
+            <option value="">-- válassz --</option>
+            <option>Toldi estéje</option>
+            <option>Ágnes asszony</option>
+            <option>János vitéz</option>
+            <option>A walesi bárdok</option>
+        </select>
+
+        <button onclick="checkMC(22, 'János vitéz')">Ellenőrzés</button>
+        <p id="f22"></p>
+        <p id="h22" class="help hidden">Segítség: ez a mű Petőfi Sándor alkotása.</p>
+    </div>
+
+    <!-- Feladat 2 (Párosítás 2 elem) -->
+    <div class="task" id="t23" style="display:none;">
+        <h3>Párosítsd a művet a megfelelő műfajjal!</h3>
+
+        <p><b>Toldi</b> → 
+            <select id="a23_1">
+                <option value="">-- válassz --</option>
+                <option>Elbeszélő költemény</option>
+                <option>Ballada</option>
+                <option>Lírai vers</option>
+            </select>
+        </p>
+
+        <p><b>A walesi bárdok</b> → 
+            <select id="a23_2">
+                <option value="">-- válassz --</option>
+                <option>Elbeszélő költemény</option>
+                <option>Ballada</option>
+                <option>Lírai vers</option>
+            </select>
+        </p>
+
+        <button onclick="checkPairs(23, ['Elbeszélő költemény','Ballada'])">Ellenőrzés</button>
+        <p id="f23"></p>
+        <p id="h23" class="help hidden">Segítség: az egyik hősi történet, a másik történelmi ballada.</p>
+    </div>
+
+    <!-- VÉGSŐ SZOBKULCS -->
+    <div class="task" id="t24" style="display:none;">
+        <h3>🔐 Végső szobakulcs</h3>
+        <p>Írd be azt a műfajt, amelyhez Arany neve különösen kötődik – ékezet nélkül!</p>
+
+        <input id="a24">
+        <button onclick="finishEscape(24, 'BALLADA')">Kijutás!</button>
+
+        <p id="f24"></p>
+        <p id="h24" class="help hidden">Segítség: Arany a magyar ______ mestere. (ballada)</p>
+    </div>
+</section>
 <script>
-
-//---------------------- IDŐZÍTŐ --------------------------
-let timeLeft = 20 * 60;
-const timer = setInterval(() => {
-    let m = Math.floor(timeLeft / 60);
-    let s = timeLeft % 60;
-    document.getElementById("timer").textContent =
-        String(m).padStart(2, '0') + ":" + String(s).padStart(2, '0');
-    if (timeLeft <= 0) {
-        clearInterval(timer);
-        document.body.innerHTML =
-          "<h1 style='text-align:center;'>⏳ Lejárt az idő! Próbáljátok újra!</h1>";
+    // ------------------ TIMER ------------------
+    let timeLeft = 20 * 60;
+    const timer = setInterval(() => {
+        let m = Math.floor(timeLeft / 60);
+        let s = timeLeft % 60;
+        document.getElementById("timer").textContent =
+            String(m).padStart(2, '0') + ":" + String(s).padStart(2, '0');
+    
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            document.body.innerHTML =
+                "<h1 style='text-align:center;'>⏳ Lejárt az idő! Próbáljátok újra!</h1>";
+        }
+        timeLeft--;
+    }, 1000);
+    
+    // -------- Segítségek időzítése --------
+    function showHelp(id) {
+        document.getElementById("h" + id).classList.remove("hidden");
     }
-    timeLeft--;
-}, 1000);
-
-//--------------- SEGÍTSÉG MEGJELENÉSE 20 mp UTÁN -----------------
-let helpTimers = {};
-
-function startHelpTimer(n) {
-    helpTimers[n] = setTimeout(() => {
-        document.getElementById("h" + n).classList.remove("hidden");
-    }, 20000);
-}
-
-for (let i = 1; i <= 10; i++) {
-    startHelpTimer(i);
-}
-
-//-------------------- ÁLTALÁNOS ELLENŐRZŐ FÜGGVÉNY -------------------
-
-function check(num, correctAnswer) {
-    let ans = document.getElementById("a" + num).value.toLowerCase().trim();
-    if (ans === correctAnswer) {
-        document.getElementById("f" + num).textContent = "✔️ Helyes!";
-        document.getElementById("task" + (num + 1)).classList.remove("hidden");
-    } else {
-        document.getElementById("f" + num).textContent = "✖️ Próbáld újra!";
+    
+    setTimeout(() => showHelp(1), 20000);
+    setTimeout(() => showHelp(2), 20000);
+    setTimeout(() => showHelp(3), 20000);
+    
+    // -------- Ellenőrzők --------
+    
+    // Többválasztós
+    function checkMC(n, correct) {
+        let ans = document.getElementById("a" + n).value;
+        if (ans === correct) {
+            document.getElementById("f" + n).textContent = "✔️ Helyes!";
+            document.getElementById("t" + (n + 1)).style.display = "block";
+        } else {
+            document.getElementById("f" + n).textContent = "✖️ Próbáld újra!";
+        }
     }
-}
+    
+    // Igaz-hamis mini (2 állítás)
+    function checkIHMini(n, solutions) {
+        let a1 = document.getElementById("a" + n + "_1").value;
+        let a2 = document.getElementById("a" + n + "_2").value;
+    
+        if (a1 === solutions[0] && a2 === solutions[1]) {
+            document.getElementById("f" + n).textContent = "✔️ Ügyes!";
+            document.getElementById("t" + (n + 1)).style.display = "block";
+        } else {
+            document.getElementById("f" + n).textContent = "✖️ Valami nem stimmel.";
+        }
+    }
+    
+    // Szobakulcs
+    function checkKey(n, key, nextRoom) {
+        let ans = document.getElementById("a" + n).value.toUpperCase().trim();
+        if (ans === key) {
+            document.getElementById("room1").style.display = "none";
+            document.getElementById(nextRoom).style.display = "block";
+        } else {
+            document.getElementById("f" + n).textContent = "✖️ Nem jó a kulcs.";
+        }
+    }
 
-//------------------- UTOLSÓ FELADAT -----------------------
-function finish() {
-    document.getElementById("task10").classList.add("hidden");
-    document.getElementById("end").classList.remove("hidden");
-    clearInterval(timer);
-}
-
-</script>
-
-</body>
-</html>
+    // -------- Toldi-trilógia checkbox ellenőrzése --------
+    function checkToldiTriad() {
+            const correct = ['Toldi', 'Toldi estéje', 'Toldi szerelme'];
+            const checks = document.querySelectorAll('input[name="a7"]:checked');
+            const picked = Array.from(checks).map(c => c.value);
+        
+            // Pontosan a három helyes elem legyen kijelölve
+            if (picked.length === 3 && correct.every(c => picked.includes(c))) {
+                document.getElementById("f7").textContent = "✔️ Helyes, ez a három alkotja a trilógiát!";
+                document.getElementById("t8").style.display = "block";
+            } else {
+                document.getElementById("f7").textContent = "✖️ Ez így nem jó. Gondold át újra!";
+            }
+        }
+        
+    // -------- Szöveges ellenőrzés --------
+    function checkText(n, validAnswers) {
+            let ans = document.getElementById("a" + n).value.toLowerCase().trim();
+            let ok = validAnswers.map(v => v.toLowerCase());
+        
+            if (ok.includes(ans)) {
+                document.getElementById("f" + n).textContent = "✔️ Ügyes megoldás!";
+                document.getElementById("t" + (n + 1)).style.display = "block";
+            } else {
+                document.getElementById("f" + n).textContent = "✖️ Nem ez a cím.";
+            }
+        }    
+        
+    // -------- Segítségek időzítése a 3. szobához --------
+    setTimeout(() => showHelp(7), 20000);
+        setTimeout(() => showHelp(8), 20000);
+        setTimeout(() => showHelp(9), 20000);
+       
+    // -------- Segítségek időzítése a 4. szobához --------
+    setTimeout(() => showHelp(10), 20000);
+            setTimeout(() => showHelp(11), 20000);
+            setTimeout(() => showHelp(12), 20000);        
+        
+    // -------- Párosító ellenőrzés (2 pár) --------
+    function checkPairs(n, correctArray) {
+                    let a1 = document.getElementById("a" + n + "_1").value;
+                    let a2 = document.getElementById("a" + n + "_2").value;
+                
+                    if (a1 === correctArray[0] && a2 === correctArray[1]) {
+                        document.getElementById("f" + n).textContent = "✔️ Helyes párosítás!";
+                        document.getElementById("t" + (n + 1)).style.display = "block";
+                    } else {
+                        document.getElementById("f" + n).textContent = "✖️ Nem egészen. Gondold át újra!";
+                    }
+                }            
+                
+    // -------- Segítségek időzítése --------
+    setTimeout(() => showHelp(13), 20000);
+                setTimeout(() => showHelp(14), 20000);
+                setTimeout(() => showHelp(15), 20000);     
+               
+    // -------- Segítségek időzítése a 6. szobához --------
+    setTimeout(() => showHelp(16), 20000);
+                    setTimeout(() => showHelp(17), 20000);
+                    setTimeout(() => showHelp(18), 20000);                
+                    
+    // -------- Segítségek időzítése a 7. szobához --------
+    setTimeout(() => showHelp(19), 20000);
+                        setTimeout(() => showHelp(20), 20000);
+                        setTimeout(() => showHelp(21), 20000);                    
+                        
+    // -------- Segítségek időzítése a 8. szobához --------
+    setTimeout(() => showHelp(22), 20000);
+                            setTimeout(() => showHelp(23), 20000);
+                            setTimeout(() => showHelp(24), 20000);                        
+                            
+    // -------- Végső kijutás --------
+    function finishEscape(n, key) {
+                                let ans = document.getElementById("a" + n).value.toUpperCase().trim();
+                            
+                                if (ans === key) {
+                                    clearInterval(timer);
+                                    document.body.innerHTML = `
+                                        <div style="text-align:center; padding:40px;">
+                                            <h1>🎉 Gratulálunk! Sikeresen kijutottál! 🎉</h1>
+                                            <p>Arany János életének és műveinek szobáin végighaladva teljesítetted a szabadulószoba kihívását.</p>
+                                            <p>Köszönjük a játékot!</p>
+                                        </div>
+                                    `;
+                                } else {
+                                    document.getElementById("f" + n).textContent = "✖️ Nem jó a végső kulcs.";
+                                }
+                            }
+</script>                                                
+           
