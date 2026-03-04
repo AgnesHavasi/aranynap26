@@ -1,748 +1,215 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="hu">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Arany János nyomában – Szabadulószoba</title>
-<style>
-  :root{
-    --bg:#0e1824; --card:#162233; --accent:#ffcc33; --ok:#2ecc71; --bad:#e74c3c; --muted:#9fb3c8; --text:#f2f6fb;
-  }
-  {box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#0b1420,#0e1824 40%,#0e1824);color:var(--text)}
-  header{padding:20px 16px;border-bottom:1px solid #213149;background:#0b1420;position:sticky;top:0;z-index:50}
-  header h1{margin:0;font-size:1.2rem;letter-spacing:.3px}
-  .toprow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}
-  .badge{background:var(--card);border:1px solid #223249;border-radius:999px;padding:8px 12px;font-size:.9rem}
-  #timer{font-weight:700;color:var(--accent)}
-  .container{max-width:1000px;margin:24px auto;padding:0 16px 32px}
-  .progress{height:10px;background:#20304a;border-radius:999px;overflow:hidden;margin:12px 0 24px;border:1px solid #2b4160}
-  .bar{height:100%;background:linear-gradient(90deg,#ffcc33,#ff9f1c);width:0%}
-  .room{background:rgba(255,255,255,0.03);border:1px solid #2b4160;border-radius:16px;padding:20px;margin:16px 0;display:none}
-  .room.active{display:block;animation:fade .3s ease}
-  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-  .room h2{margin:.2rem 0 0.6rem;font-size:1.3rem}
-  .room .intro{color:var(--muted);margin:0 0 12px}
-  figure.hero{margin:0 0 12px;border-radius:12px;overflow:hidden;border:1px solid #2b4160;background:#0f1a2a}
-  .hero img{display:block;width:100%;height:auto}
-  fieldset{border:1px dashed #2b4160;border-radius:12px;padding:12px;margin:12px 0;background:rgba(0,0,0,.05)}
-  legend{padding:0 6px;color:#cfe1ff}
-  .q{margin:8px 0 10px}
-  .q label{display:block;margin:6px 0}
-  .pairrow{display:flex;gap:10px;align-items:center;margin:6px 0}
-  .pairrow span{min-width:160px}
-  select,input[type="text"]{background:#0d1522;border:1px solid #2b4160;color:var(--text);border-radius:8px;padding:8px;width:100%}
-  input[type="text"]::placeholder{color:#7c93ad}
-  .multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px}
-  .result{margin-top:8px;font-weight:600}
-  .ok{color:var(--ok)} .bad{color:var(--bad)}
-  .footer{margin:24px 0;color:#8fa8c4;font-size:.9rem}
-  .pill{display:inline-block;padding:2px 8px;border:1px solid #2b4160;border-radius:999px;margin-left:6px}
-  .sr-only{position:absolute!important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
-  / overlay on timeout /
-  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;place-items:center;z-index:200}
-  .overlay .panel{background:#111c2a;border:1px solid #2f4666;border-radius:16px;max-width:520px;padding:24px}
-  .overlay h3{margin-top:0}
-  .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-  .tag{background:#20324a;border:1px solid #2b4160;padding:4px 8px;border-radius:999px;font-size:.85rem}
-  .credits{color:#9fb3c8;font-size:.85rem;margin-top:8px}
-  .credits a{color:#9bd0ff}
-  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#132038;border:1px solid #2f4666;color:#e9f2ff;padding:10px 14px;border-radius:10px;z-index:300;opacity:0;animation:toast 2s ease forwards}
-  @keyframes toast{0%{opacity:0;transform:translate(-50%,10px)}10%{opacity:1;transform:translate(-50%,0)}90%{opacity:1}100%{opacity:0}}
-</style>
+    <meta charset="UTF-8">
+    <title>Arany János – Szabadulószoba</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f1e6;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: #8b6b32;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        main {
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+        }
+        .task {
+            background: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #c19a4a;
+        }
+        .hidden {
+            display: none;
+        }
+        #timer {
+            font-size: 28px;
+            text-align: center;
+            color: #b30000;
+            margin: 20px 0;
+        }
+        button {
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+        .help {
+            color: #0066aa;
+            font-style: italic;
+        }
+    </style>
 </head>
+
 <body>
+
 <header>
-  <h1>Arany János nyomában – Szabadulószoba</h1>
-  <div class="toprow">
-    <div class="badge">⏱️ Hátralévő idő: <span id="timer">20:00</span></div>
-    <div class="badge">Szoba: <span id="roomIndicator">1 / 8</span></div>
-    <div class="badge">Pontok: <span id="score">0</span></div>
-    <button id="resetBtn" title="Játék újraindítása">🔁 Újra</button>
-  </div>
-  <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
+    <h1>Arany János – Szabadulószoba</h1>
+    <p>10 feladat • 20 perc • Segítség automatikusan megjelenik, ha túl sokat gondolkodtok!</p>
 </header>
 
-<main class="container" id="game">
+<main>
 
-  <!-- 1. Gyermekkor szobája -->
-  <section class="room active" data-room="1">
-    <figure class="hero"><img data-roomimg="1" alt="Gyermekkor – illusztráció régi tárgyakkal és családi képekkel."></figure>
-    <h2>🗝️ Gyermekkor szobája</h2>
-    <p class="intro">A szoba tele van régi tárgyakkal és családi képekkel. Oldd meg a feladatokat!</p>
+<div id="timer">20:00</div>
 
-    <fieldset class="q" data-qtype="mcq" data-correct="Nagyszalonta">
-      <legend>Hol született Arany János?</legend>
-      <label><input type="radio" name="r1" value="Nagyszalonta"> Nagyszalonta</label>
-      <label><input type="radio" name="r1" value="Debrecen"> Debrecen</label>
-      <label><input type="radio" name="r1" value="Karcag"> Karcag</label>
-      <label><input type="radio" name="r1" value="Pest"> Pest</label>
-    </fieldset>
+<!-- FELADATOK AUTOMATIKUS SEGÍTSÉGGEL -->
 
-    <fieldset class="q" data-qtype="tf">
-      <legend>Igaz vagy hamis? (Gyermekkor)</legend>
-      <div class="pairrow" data-correct="I"><span>Arany János 1817-ben született.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="I"><span>Arany János apja kovács volt.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="I"><span>Arany János szegény családból származott.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="H"><span>Gyermekkorában Budapesten élt.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-    </fieldset>
+<div id="task1" class="task">
+    <h2>1. feladat – Születés</h2>
+    <p>Melyik évben született Arany János?</p>
+    <input id="a1">
+    <button onclick="check(1, '1817')">Ellenőrzés</button>
+    <p id="f1"></p>
+    <p id="h1" class="help hidden">Segítség: A 19. század elején, 1810-es évek elején született.</p>
+</div>
 
-    <fieldset class="q" data-qtype="match">
-      <legend>Párosítás – Családtagok</legend>
-      <div class="pairrow" data-ans="Arany György"><span>Édesapja</span>
-        <select>
-          <option value="">– válassz –</option>
-          <option>Arany György</option><option>Megyeri Sára</option><option>Arany Sára</option><option>Ercsey Julianna</option>
-        </select>
-      </div>
-      <div class="pairrow" data-ans="Megyeri Sára"><span>Édesanyja</span>
-        <select>
-          <option value="">– válassz –</option>
-          <option>Arany György</option><option>Megyeri Sára</option><option>Arany Sára</option><option>Ercsey Julianna</option>
-        </select>
-      </div>
-      <div class="pairrow" data-ans="Arany Sára"><span>Testvére</span>
-        <select>
-          <option value="">– válassz –</option>
-          <option>Arany György</option><option>Megyeri Sára</option><option>Arany Sára</option><option>Ercsey Julianna</option>
-        </select>
-      </div>
-      <div class="pairrow" data-ans="Ercsey Julianna"><span>Felesége</span>
-        <select>
-          <option value="">– válassz –</option>
-          <option>Arany György</option><option>Megyeri Sára</option><option>Arany Sára</option><option>Ercsey Julianna</option>
-        </select>
-      </div>
-    </fieldset>
+<div id="task2" class="task hidden">
+    <h2>2. feladat – Csodaszarvas testvérek</h2>
+    <p>Hogy hívták a két testvért a *Rege a csodaszarvasról* mondában?</p>
+    <p>(Írd be így: Név1 és Név2)</p>
+    <input id="a2">
+    <button onclick="check(2, 'hunor és magor')">Ellenőrzés</button>
+    <p id="f2"></p>
+    <p id="h2" class="help hidden">Segítség: Ők a magyarok ősei.</p>
+</div>
 
-    <div class="result" aria-live="polite"></div>
-  </section>
+<div id="task3" class="task hidden">
+    <h2>3. feladat – Toldi fegyvere</h2>
+    <p>Mi volt Toldi Miklós fegyvere, amikor legyőzte a cseh vitézt?</p>
+    <input id="a3">
+    <button onclick="check(3, 'dorong')">Ellenőrzés</button>
+    <p id="f3"></p>
+    <p id="h3" class="help hidden">Segítség: Egy nagy farúd volt.</p>
+</div>
 
-  <!-- 2. Első kötetek terme -->
-  <section class="room" data-room="2">
-    <figure class="hero"><img data-roomimg="2" alt="Első kötetek – könyvespolcok illusztrációja."></figure>
-    <h2>📚 Első kötetek terme</h2>
-    <p class="intro">Poros polcok, a sarokban régi kötetek.</p>
+<div id="task4" class="task hidden">
+    <h2>4. feladat – Arany foglalkozása</h2>
+    <p>Mi volt Arany János foglalkozása a költés mellett?</p>
+    <input id="a4">
+    <button onclick="check(4, 'tanár')">Ellenőrzés</button>
+    <p id="f4"></p>
+    <p id="h4" class="help hidden">Segítség: Nagykőrösön is ezt csinálta.</p>
+</div>
 
-    <fieldset class="q" data-qtype="mcq" data-correct="Toldi">
-      <legend>Melyik műve hozta meg az első nagy sikert?</legend>
-      <label><input type="radio" name="r2" value="Toldi"> Toldi</label>
-      <label><input type="radio" name="r2" value="A walesi bárdok"> A walesi bárdok</label>
-      <label><input type="radio" name="r2" value="Családi kör"> Családi kör</label>
-      <label><input type="radio" name="r2" value="Szondi két apródja"> Szondi két apródja</label>
-    </fieldset>
+<div id="task5" class="task hidden">
+    <h2>5. feladat – Toldi műfaja</h2>
+    <p>Milyen műfajú a *Toldi* első része?</p>
+    <input id="a5">
+    <button onclick="check(5, 'elbeszélő költemény')">Ellenőrzés</button>
+    <p id="f5"></p>
+    <p id="h5" class="help hidden">Segítség: Versben írt történet.</p>
+</div>
 
-    <fieldset class="q" data-qtype="fill" data-answer="1846">
-      <legend>Egészítsd ki!</legend>
-      <div>Arany János első jelentős költői sikere a <strong>Toldi</strong> című mű volt, amelyet <input type="text" placeholder="évszám">-ban írt.</div>
-    </fieldset>
+<div id="task6" class="task hidden">
+    <h2>6. feladat – Csodaszarvas állat</h2>
+    <p>Milyen állat vezeti Hunorékat a mondában?</p>
+    <input id="a6">
+    <button onclick="check(6, 'szarvas')">Ellenőrzés</button>
+    <p id="f6"></p>
+    <p id="h6" class="help hidden">Segítség: A címben is benne van.</p>
+</div>
 
-    <fieldset class="q" data-qtype="tf">
-      <legend>Igaz vagy hamis? (Első kötetek)</legend>
-      <div class="pairrow" data-correct="H"><span>Első kötete verseket tartalmazott latin nyelven.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="I"><span>Petőfi Sándor ajánlotta be <em>Toldi</em>ját a Kisfaludy Társaságnak.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="I"><span>A <em>Toldi</em> elnyerte a Kisfaludy Társaság pályadíját.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="H"><span>A <em>Toldi szerelme</em> volt az első műve.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-    </fieldset>
+<div id="task7" class="task hidden">
+    <h2>7. feladat – Ballada meghatározása</h2>
+    <p>Mi a ballada?</p>
+    <input id="a7">
+    <button onclick="check(7, 'drámai költemény')">Ellenőrzés</button>
+    <p id="f7"></p>
+    <p id="h7" class="help hidden">Segítség: Rövid, párbeszédes történet.</p>
+</div>
 
-    <div class="result" aria-live="polite"></div>
-  </section>
+<div id="task8" class="task hidden">
+    <h2>8. feladat – Toldi ereje</h2>
+    <p>Mit dobott ki Toldi a malom udvarára, amikor mérges lett?</p>
+    <input id="a8">
+    <button onclick="check(8, 'malomkövet')">Ellenőrzés</button>
+    <p id="f8"></p>
+    <p id="h8" class="help hidden">Segítség: Kör alakú, nehéz tárgy.</p>
+</div>
 
-  <!-- 3. A Toldi titkos kamrája -->
-  <section class="room" data-room="3">
-    <figure class="hero"><img data-roomimg="3" alt="Toldi – lakatolt láda és pajzs illusztrációja."></figure>
-    <h2>🎭 A Toldi titkos kamrája</h2>
-    <p class="intro">A falakon Toldi Miklós képei, a sarokban egy lakatolt láda.</p>
+<div id="task9" class="task hidden">
+    <h2>9. feladat – „Gondolta a fene!”</h2>
+    <p>Melyik Arany műhöz kötődik a mondás?</p>
+    <input id="a9">
+    <button onclick="check(9, 'bolond istók')">Ellenőrzés</button>
+    <p id="f9"></p>
+    <p id="h9" class="help hidden">Segítség: A címében egy csintalan ember szerepel.</p>
+</div>
 
-    <fieldset class="q" data-qtype="multicheck" data-correct="Toldi;Toldi estéje;Toldi szerelme">
-      <legend>Mely művek tartoznak a Toldi‑trilógiához? (több válasz)</legend>
-      <div class="multi">
-        <label><input type="checkbox" value="Toldi"> Toldi</label>
-        <label><input type="checkbox" value="Toldi estéje"> Toldi estéje</label>
-        <label><input type="checkbox" value="Toldi szerelme"> Toldi szerelme</label>
-        <label><input type="checkbox" value="Buda halála"> Buda halála</label>
-      </div>
-    </fieldset>
+<div id="task10" class="task hidden">
+    <h2>10. feladat – Toldi helyszíne</h2>
+    <p>Hol játszódik a *Toldi* történetének eleje?</p>
+    <input id="a10">
+    <button onclick="finish()">Ellenőrzés</button>
+    <p id="f10"></p>
+    <p id="h10" class="help hidden">Segítség: Alföldi falu, a szereplő neve is innen ered.</p>
+</div>
 
-    <fieldset class="q" data-qtype="fill" data-answer="Toldi szerelme">
-      <legend>Egészítsd ki!</legend>
-      <div>A Toldi‑trilógia <strong>második</strong> része a <input type="text" placeholder="mű címe">.</div>
-    </fieldset>
-
-    <fieldset class="q" data-qtype="match">
-      <legend>Párosítás – Részek és leírásuk</legend>
-      <div class="pairrow" data-ans="Miklós ifjúkori kalandjai"><span>Toldi</span>
-        <select>
-          <option value="">– leírás –</option>
-          <option>Miklós ifjúkori kalandjai</option><option>Miklós szerelmi története</option><option>Miklós időskora, elmúlás</option><option>Történelmi eposz, nem trilógia része</option>
-        </select>
-      </div>
-      <div class="pairrow" data-ans="Miklós szerelmi története"><span>Toldi szerelme</span>
-        <select>
-          <option value="">– leírás –</option>
-          <option>Miklós ifjúkori kalandjai</option><option>Miklós szerelmi története</option><option>Miklós időskora, elmúlás</option><option>Történelmi eposz, nem trilógia része</option>
-        </select>
-      </div>
-      <div class="pairrow" data-ans="Miklós időskora, elmúlás"><span>Toldi estéje</span>
-        <select>
-          <option value="">– leírás –</option>
-          <option>Miklós ifjúkori kalandjai</option><option>Miklós szerelmi története</option><option>Miklós időskora, elmúlás</option><option>Történelmi eposz, nem trilógia része</option>
-        </select>
-      </div>
-      <div class="pairrow" data-ans="Történelmi eposz, nem trilógia része"><span>Buda halála</span>
-        <select>
-          <option value="">– leírás –</option>
-          <option>Miklós ifjúkori kalandjai</option><option>Miklós szerelmi története</option><option>Miklós időskora, elmúlás</option><option>Történelmi eposz, nem trilógia része</option>
-        </select>
-      </div>
-    </fieldset>
-
-    <div class="result" aria-live="polite"></div>
-  </section>
-
-  <!-- 4. A levelezések folyosója -->
-  <section class="room" data-room="4">
-    <figure class="hero"><img data-roomimg="4" alt="Levelezés – borítékok és kéziratok illusztrációja."></figure>
-    <h2>✉️ A levelezések folyosója</h2>
-    <p class="intro">Levelek lógnak a falon – némelyiken híres nevek.</p>
-
-    <fieldset class="q" data-qtype="mcq" data-correct="Petőfi Sándor">
-      <legend>Kivel levelezett rendszeresen Arany János?</legend>
-      <label><input type="radio" name="r4" value="Jókai Mór"> Jókai Mór</label>
-      <label><input type="radio" name="r4" value="Petőfi Sándor"> Petőfi Sándor</label>
-      <label><input type="radio" name="r4" value="Vörösmarty Mihály"> Vörösmarty Mihály</label>
-      <label><input type="radio" name="r4" value="Kazinczy Ferenc"> Kazinczy Ferenc</label>
-    </fieldset>
-
-    <fieldset class="q" data-qtype="fill" data-answer="Arany János és Petőfi Sándor levelezése fontos irodalomtörténeti forrás">
-      <legend>Egészítsd ki (fogalmazd meg)!</legend>
-      <div><input type="text" placeholder="Írd be a lényeget (1 mondat)…"></div>
-      <div class="intro">Kulcs: „Arany és Petőfi levelezése fontos irodalomtörténeti forrás.”</div>
-    </fieldset>
-
-    <fieldset class="q" data-qtype="tf">
-      <legend>Igaz vagy hamis? (Levelezések)</legend>
-      <div class="pairrow" data-correct="I"><span>Levelezései fontos forrásai a 19. századi magyar irodalomnak.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="H"><span>Minden levelét latinul írta.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="I"><span>Levelezéseiben sokszor szó esik a magyar irodalom helyzetéről.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="H"><span>Csak családtagjaival levelezett.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-    </fieldset>
-
-    <div class="result" aria-live="polite"></div>
-  </section>
-
-  <!-- 5. A Kisfaludy Társaság szalonja -->
-  <section class="room" data-room="5">
-    <figure class="hero"><img data-roomimg="5" alt="Kisfaludy Társaság – díszes szalon és érem illusztrációja."></figure>
-    <h2>🏅 A Kisfaludy Társaság szalonja</h2>
-    <p class="intro">Elegáns szalon, díjak, oklevelek – és némi történelem.</p>
-
-    <fieldset class="q" data-qtype="tf">
-      <legend>Igaz vagy hamis? (Kapcsolat a Társasággal)</legend>
-      <div class="pairrow" data-correct="I"><span>Arany János a Kisfaludy Társaság igazgatója volt.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="H"><span>Soha nem kapott díjat a Társaságtól.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="H"><span>A Társaságban csak verseket írt.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="I"><span>Fontos szerepet töltött be a magyar irodalmi életben a Társaság révén.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-    </fieldset>
-
-    <fieldset class="q" data-qtype="match">
-      <legend>Párosítás – Irodalmi szerepek</legend>
-      <div class="pairrow" data-ans="Igazgató"><span>Kisfaludy Társaság</span>
-        <select><option value="">– szerep –</option><option>Igazgató</option><option>Főtitkár</option><option>Tag</option><option>Dramaturg</option></select>
-      </div>
-      <div class="pairrow" data-ans="Főtitkár"><span>Magyar Tudományos Akadémia</span>
-        <select><option value="">– szerep –</option><option>Igazgató</option><option>Főtitkár</option><option>Tag</option><option>Dramaturg</option></select>
-      </div>
-      <div class="pairrow" data-ans="Tag"><span>Petőfi Társaság</span>
-        <select><option value="">– szerep –</option><option>Igazgató</option><option>Főtitkár</option><option>Tag</option><option>Dramaturg</option></select>
-      </div>
-      <div class="pairrow" data-ans="Dramaturg"><span>Nemzeti Színház</span>
-        <select><option value="">– szerep –</option><option>Igazgató</option><option>Főtitkár</option><option>Tag</option><option>Dramaturg</option></select>
-      </div>
-    </fieldset>
-
-    <fieldset class="q" data-qtype="mcq" data-correct="Pályadíj">
-      <legend>Milyen díjat kapott a Kisfaludy Társaságtól?</legend>
-      <label><input type="radio" name="r5" value="Pályadíj"> Pályadíj</label>
-      <label><input type="radio" name="r5" value="Nobel-díj"> Nobel-díj</label>
-      <label><input type="radio" name="r5" value="Kossuth-díj"> Kossuth-díj</label>
-      <label><input type="radio" name="r5" value="Széchenyi-díj"> Széchenyi-díj</label>
-    </fieldset>
-
-    <div class="result" aria-live="polite"></div>
-  </section>
-
-  <!-- 6. Margitszigeti dolgozószoba -->
-  <section class="room" data-room="6">
-    <figure class="hero"><img data-roomimg="6" alt="Margitsziget – fa és pad illusztrációja."></figure>
-    <h2>🌳 Margitszigeti dolgozószoba</h2>
-    <p class="intro">Fényes ablak, kéziratok az asztalon.</p>
-
-    <fieldset class="q" data-qtype="mcq" data-correct="Őszikék">
-      <legend>Melyik művét írta a Margitszigeten?</legend>
-      <label><input type="radio" name="r6" value="A walesi bárdok"> A walesi bárdok</label>
-      <label><input type="radio" name="r6" value="Őszikék"> Őszikék</label>
-      <label><input type="radio" name="r6" value="Toldi estéje"> Toldi estéje</label>
-      <label><input type="radio" name="r6" value="Ágnes asszony"> Ágnes asszony</label>
-    </fieldset>
-
-    <fieldset class="q" data-qtype="fill" data-answer="Őszikék">
-      <legend>Egészítsd ki!</legend>
-      <div>Arany János az <input type="text" placeholder="ciklus neve"> ciklust a Margitszigeten írta.</div>
-    </fieldset>
-
-    <fieldset class="q" data-qtype="tf">
-      <legend>Igaz vagy hamis? (Margitsziget és Őszikék)</legend>
-      <div class="pairrow" data-correct="I"><span>Az Őszikék ciklusában az elmúlás és öregség témája jelenik meg.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="H"><span>A Margitszigeten írta a <em>Toldi</em>t is.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="H"><span>Az Őszikék csak egyetlen versből áll.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="I"><span>A Margitsziget inspirálta Arany János késői költészetét.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-    </fieldset>
-
-    <div class="result" aria-live="polite"></div>
-  </section>
-
-  <!-- 7. Az utolsó évek szobája -->
-  <section class="room" data-room="7">
-    <figure class="hero"><img data-roomimg="7" alt="Utolsó évek – gyertya és kézirat illusztrációja."></figure>
-    <h2>🕯️ Az utolsó évek szobája</h2>
-    <p class="intro">Csendes szoba, a falon emléktáblák.</p>
-
-    <fieldset class="q" data-qtype="mcq" data-correct="1882">
-      <legend>Melyik évben hunyt el Arany János?</legend>
-      <label><input type="radio" name="r7" value="1875"> 1875</label>
-      <label><input type="radio" name="r7" value="1890"> 1890</label>
-      <label><input type="radio" name="r7" value="1882"> 1882</label>
-      <label><input type="radio" name="r7" value="1867"> 1867</label>
-    </fieldset>
-
-    <fieldset class="q" data-qtype="fill" data-answer="Arany János 1882-ben halt meg Budapesten">
-      <legend>Egészítsd ki!</legend>
-      <div><input type="text" placeholder="Írd be a teljes mondatot…"></div>
-      <div class="intro">Kulcs: „Arany János 1882-ben halt meg Budapesten.”</div>
-    </fieldset>
-
-    <fieldset class="q" data-qtype="match">
-      <legend>Párosítás – Események és évszámok</legend>
-      <div class="pairrow" data-ans="1877-1882"><span>Őszikék ciklus írása</span>
-        <select><option value="">– év –</option><option>1865-1879</option><option>1877-1882</option><option>1882</option></select>
-      </div>
-      <div class="pairrow" data-ans="1865-1879"><span>A Magyar Tudományos Akadémia főtitkára</span>
-        <select><option value="">– év –</option><option>1865-1879</option><option>1877-1882</option><option>1882</option></select>
-      </div>
-      <div class="pairrow" data-ans="1882"><span>Halála</span>
-        <select><option value="">– év –</option><option>1865-1879</option><option>1877-1882</option><option>1882</option></select>
-      </div>
-      <div class="pairrow" data-ans="1877-1882"><span>Margitszigeti tartózkodás</span>
-        <select><option value="">– év –</option><option>1865-1879</option><option>1877-1882</option><option>1882</option></select>
-      </div>
-    </fieldset>
-
-    <div class="result" aria-live="polite"></div>
-  </section>
-
-  <!-- 8. Dicsőség terme -->
-  <section class="room" data-room="8">
-    <figure class="hero"><img data-roomimg="8" alt="Dicsőség – serleg és babér illusztrációja."></figure>
-    <h2>🏆 Dicsőség terme</h2>
-    <p class="intro">Az utolsó ajtó: a művek dicsősége.</p>
-
-    <fieldset class="q" data-qtype="match">
-      <legend>Párosítás – Mű és műfaj</legend>
-      <div class="pairrow" data-ans="Elbeszélő költemény"><span>Toldi</span>
-        <select><option value="">– műfaj –</option><option>Elbeszélő költemény</option><option>Ballada</option><option>Lírai vers</option></select>
-      </div>
-      <div class="pairrow" data-ans="Ballada"><span>A walesi bárdok</span>
-        <select><option value="">– műfaj –</option><option>Elbeszélő költemény</option><option>Ballada</option><option>Lírai vers</option></select>
-      </div>
-      <div class="pairrow" data-ans="Lírai vers"><span>Családi kör</span>
-        <select><option value="">– műfaj –</option><option>Elbeszélő költemény</option><option>Ballada</option><option>Lírai vers</option></select>
-      </div>
-      <div class="pairrow" data-ans="Ballada"><span>Szondi két apródja</span>
-        <select><option value="">– műfaj –</option><option>Elbeszélő költemény</option><option>Ballada</option><option>Lírai vers</option></select>
-      </div>
-    </fieldset>
-
-    <fieldset class="q" data-qtype="mcq" data-correct="János vitéz">
-      <legend>Melyik NEM Arany János alkotása?</legend>
-      <label><input type="radio" name="r8" value="Toldi estéje"> Toldi estéje</label>
-      <label><input type="radio" name="r8" value="Ágnes asszony"> Ágnes asszony</label>
-      <label><input type="radio" name="r8" value="János vitéz"> János vitéz</label>
-      <label><input type="radio" name="r8" value="A walesi bárdok"> A walesi bárdok</label>
-    </fieldset>
-
-    <!-- EZ DÖNT: ha kész a válaszadás és hibátlan -> gratulálunk, különben sajnálom -->
-    <fieldset class="q" data-qtype="tf" data-final="1">
-      <legend>Igaz vagy hamis? (Életmű) – <em>Döntő feladat</em></legend>
-      <div class="pairrow" data-correct="I"><span>Arany János a magyar ballada megújítója volt.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="H"><span>Soha nem fordított Shakespeare‑művet.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="I"><span>Ő írta a <em>Családi kör</em> című verset.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <div class="pairrow" data-correct="H"><span>Csak lírai verseket írt.</span>
-        <label><input type="radio" value="I"> Igaz</label>
-        <label><input type="radio" value="H"> Hamis</label>
-      </div>
-      <p class="intro">Tipp: ha minden állítás helyes, megnyílik az ajtó… ha nem, lezárul.</p>
-    </fieldset>
-
-    <div class="result" aria-live="polite"></div>
-  </section>
-
-  <!-- 9. GRATS -->
-  <section class="room" data-room="9">
-    <h2>🎉 Gratulálunk!</h2>
-    <p class="intro">Sikeresen kijutottál Arany János szabadulószobájából!</p>
-    <p>Összpontszámod: <strong id="finalScore">–</strong></p>
-    <p>Köszönjük, hogy velünk játszottál – reméljük, sok érdekességet tanultál az életéről és műveiről.</p>
-    <div class="footer">Készült oktatási célra. <span class="pill">Időkeret: 20 perc</span></div>
-  </section>
-
-  <!-- 10. SORRY -->
-  <section class="room" data-room="10">
-    <h2>🕰️ Sajnálom, most nem sikerült!</h2>
-    <p class="intro">Lejárt az idő vagy a döntő feladat nem lett hibátlan. Próbáld újra, menni fog!</p>
-    <p>Elért pontszámod: <strong id="finalScoreFail">–</strong></p>
-    <div class="footer">Tipp: haladj a könnyebb kérdésektől a nehezebbek felé, és figyeld a hibajelzéseket.</div>
-    <button id="retry2">🔁 Újraindítás</button>
-  </section>
+<div id="end" class="task hidden">
+    <h2>🎉 Gratulálunk! Sikeresen kijutottatok!</h2>
+    <p>Mind a 10 feladatot megoldottátok!</p>
+</div>
 
 </main>
 
-<!-- Timeout overlay -->
-<div class="overlay" id="timeout">
-  <div class="panel">
-    <h3>⏰ Lejárt az idő!</h3>
-    <p>Ne csüggedj: próbáld újra, vagy nézz bele a forrásokba, majd térj vissza.</p>
-    <div class="tags">
-      <span class="tag">Stratégia: először a könnyebb feladatok</span>
-      <span class="tag">Tipp: figyeld a hibajelzéseket</span>
-    </div>
-    <div class="actions" style="justify-content:flex-start;margin-top:12px">
-      <button id="retry" class="primary">🔁 Újraindítás</button>
-    </div>
-  </div>
-</div>
-
-<footer class="container footer">
-  <small>„Arany János nyomában” – tanulói szabadulószoba. A feladatok a megadott játékleírás szerint lettek kialakítva.</small>
-</footer>
-
 <script>
-(function(){
-  // ---------- ÁLLANDÓK ----------
-  const START_MINUTES = 20; // 20 perces időkeret
-  const TOTAL_ROOMS = 8;
 
-  // ---------- ÁLLAPOT ----------
-  let state = {
-    room: 1,
-    score: 0,
-    timeLeft: START_MINUTES60,
-    timerId: null
-  };
+//---------------------- IDŐZÍTŐ --------------------------
+let timeLeft = 20 * 60;
+const timer = setInterval(() => {
+    let m = Math.floor(timeLeft / 60);
+    let s = timeLeft % 60;
+    document.getElementById("timer").textContent =
+        String(m).padStart(2, '0') + ":" + String(s).padStart(2, '0');
+    if (timeLeft <= 0) {
+        clearInterval(timer);
+        document.body.innerHTML =
+          "<h1 style='text-align:center;'>⏳ Lejárt az idő! Próbáljátok újra!</h1>";
+    }
+    timeLeft--;
+}, 1000);
 
-  // ---------- GYORS SZELEKTOROK ----------
-  const {{0-raw-markdown-31132254-fc7d-4095-b41a-06b82d7189ab}}nbsp; = sel => document.querySelector(sel);
-  const $ = sel => Array.from(document.querySelectorAll(sel));
+//--------------- SEGÍTSÉG MEGJELENÉSE 20 mp UTÁN -----------------
+let helpTimers = {};
 
-  // ---------- KÉPEK (beágyazott SVG) ----------
-  function heroSVG(title, emoji, accent='#ffcc33'){
-    return </span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;svg xmlns="http://www.w3.org/2000/svg" width="1600" height="420" viewBox="0 0 1600 420"&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;defs&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;stop offset="0" stop-color="#0d1a2a"/&gt;&lt;stop offset="1" stop-color="#142844"/&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;/linearGradient&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;stop offset="0" stop-color="${accent}" stop-opacity="0.25"/&gt;&lt;stop offset="1" stop-color="${accent}" stop-opacity="0"/&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;/linearGradient&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;/defs&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;rect width="1600" height="420" fill="url(#g1)"/&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;g opacity="0.15"&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;circle cx="1400" cy="60" r="120" fill="url(#g2)"/&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;circle cx="120" cy="360" r="160" fill="url(#g2)"/&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;/g&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;text x="60" y="120" font-size="42" fill="#e9f2ff" font-family="Segoe UI, Arial, sans-serif"&gt;${title}&lt;/text&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;text x="60" y="190" font-size="22" fill="#9fb3c8" font-family="Segoe UI, Arial, sans-serif"&gt;Arany János élete és művei – interaktív szoba&lt;/text&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;text x="1320" y="320" font-size="160" text-anchor="middle" dominant-baseline="central"&gt;${emoji}&lt;/text&gt;</span></div><div class="scriptor-paragraph"><span attribution="{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;userInfo&quot;:{&quot;name&quot;:&quot;Copilot&quot;,&quot;oid&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;,&quot;id&quot;:&quot;E64C3D4F-5E12-4514-AD9B-893A6FAFD00C&quot;},&quot;timestamp&quot;:1772614500000,&quot;dataSource&quot;:0}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &lt;/svg&gt;;
-  }
-  const artMap = {
-    1: heroSVG('Gyermekkor szobája','🧸','#ffc24b'),
-    2: heroSVG('Első kötetek terme','📚','#9bd0ff'),
-    3: heroSVG('A Toldi titkos kamrája','🛡️','#ffa94d'),
-    4: heroSVG('A levelezések folyosója','✉️','#9bd0ff'),
-    5: heroSVG('A Kisfaludy Társaság szalonja','🏅','#ffd166'),
-    6: heroSVG('Margitszigeti dolgozószoba','🌳','#80ed99'),
-    7: heroSVG('Az utolsó évek szobája','🕯️','#ff9fb3'),
-    8: heroSVG('Dicsőség terme','🏆','#ffd166'),
-  };
-  function setHeroImages(){
-    $('img[data-roomimg]').forEach(img=>{
-      const n = img.getAttribute('data-roomimg');
-      const svg = artMap[n];
-      const url = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-      img.src = url;
-    });
-  }
+function startHelpTimer(n) {
+    helpTimers[n] = setTimeout(() => {
+        document.getElementById("h" + n).classList.remove("hidden");
+    }, 20000);
+}
 
-  // ---------- SEGÉD ----------
-  function normalize(str){
-    return (str||"")
-      .toString()
-      .trim()
-      .toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-      .replace(/\s+/g,' ');
-  }
-  function setProgress(){
-    $('#roomIndicator').textContent = ${Math.min(state.room, TOTAL_ROOMS)} / ${TOTAL_ROOMS};
-    const percent = ((Math.min(state.room-1, TOTAL_ROOMS))/TOTAL_ROOMS)100;
-    $('#bar').style.width = percent + '%';
-    $('#score').textContent = state.score;
-  }
-  function showRoom(n){
-    $('.room').forEach(r => r.classList.remove('active'));
-    const target = $(.room[data-room="${n}"]);
-    if(target){ target.classList.add('active'); }
-    state.room = n;
-    setProgress();
-  }
-  function toast(msg){
-    const t = document.createElement('div');
-    t.className='toast';
-    t.textContent = msg;
-    document.body.appendChild(t);
-    setTimeout(()=>t.remove(), 2100);
-  }
+for (let i = 1; i <= 10; i++) {
+    startHelpTimer(i);
+}
 
-  function endGame(success){
-    clearInterval(state.timerId);
-    if(success){
-      $('#finalScore').textContent = state.score;
-      showRoom(9);
-    }else{
-      $('#finalScoreFail').textContent = state.score;
-      showRoom(10);
-    }
-  }
+//-------------------- ÁLTALÁNOS ELLENŐRZŐ FÜGGVÉNY -------------------
 
-  function startTimer(){
-    clearInterval(state.timerId);
-    state.timeLeft = START_MINUTES60;
-    updateTimer();
-    state.timerId = setInterval(()=>{
-      state.timeLeft--;
-      updateTimer();
-      if(state.timeLeft<=0){
-        clearInterval(state.timerId);
-        $('#timeout').style.display = 'grid';
-      }
-    },1000);
-  }
-  function updateTimer(){
-    const m = Math.floor(state.timeLeft/60).toString().padStart(2,'0');
-    const s = (state.timeLeft%60).toString().padStart(2,'0');
-    $('#timer').textContent = ${m}:${s};
-  }
+function check(num, correctAnswer) {
+    let ans = document.getElementById("a" + num).value.toLowerCase().trim();
+    if (ans === correctAnswer) {
+        document.getElementById("f" + num).textContent = "✔️ Helyes!";
+        document.getElementById("task" + (num + 1)).classList.remove("hidden");
+    } else {
+        document.getElementById("f" + num).textContent = "✖️ Próbáld újra!";
+    }
+}
 
-  function resetGame(){
-    const keepTimerId = state.timerId; // ne vesszen el a referenciánk
-    state = {room:1, score:0, timeLeft:START_MINUTES*60, timerId:keepTimerId};
-    $('input[type="radio"]').forEach(i=>i.checked=false);
-    $('input[type="checkbox"]').forEach(i=>i.checked=false);
-    $('input[type="text"]').forEach(i=>i.value='');
-    $('select').forEach(s=>s.value='');
-    $('fieldset.q').forEach(fs=>{
-      fs.style.borderColor = '#2b4160';
-      fs.style.background = 'rgba(0,0,0,.05)';
-    });
-    $('.result').forEach(r=>{r.textContent=''; r.className='result';});
-    showRoom(1);
-    setProgress();
-    startTimer();
-  }
+//------------------- UTOLSÓ FELADAT -----------------------
+function finish() {
+    document.getElementById("task10").classList.add("hidden");
+    document.getElementById("end").classList.remove("hidden");
+    clearInterval(timer);
+}
 
-  // ---------- ÉRTÉKELÉS EGY SZOBÁBAN ----------
-  function validateFieldset(fs, roomEl){
-    const type = fs.dataset.qtype;
-    let isCorrect = false;
-
-    if(type === 'mcq'){
-      const right = fs.dataset.correct;
-      const chosen = fs.querySelector('input[type="radio"]:checked');
-      isCorrect = chosen && chosen.value === right;
-    }
-    else if(type === 'multicheck'){
-      const rightSet = new Set(fs.dataset.correct.split(';').map(s=>s.trim()));
-      const chosen = Array.from(fs.querySelectorAll('input[type="checkbox"]:checked')).map(c=>c.value);
-      const chosenSet = new Set(chosen);
-      isCorrect = chosen.length === rightSet.size && [...rightSet].every(v=>chosenSet.has(v));
-    }
-    else if(type === 'tf'){
-      const rows = Array.from(fs.querySelectorAll('.pairrow'));
-      isCorrect = rows.every((row, idx)=>{
-        // biztosítsuk az egyedi name-ket a szobán belül
-        const inputs = row.querySelectorAll('input[type="radio"]');
-        inputs.forEach(i=>{
-          if(!i.name){ i.name = tf-${roomEl.dataset.room}-${Math.random().toString(36).slice(2,6)}; }
-        });
-        const checked = row.querySelector('input[type="radio"]:checked');
-        return checked && checked.value === row.dataset.correct;
-      });
-    }
-    else if(type === 'match'){
-      const rows = Array.from(fs.querySelectorAll('.pairrow'));
-      isCorrect = rows.every(row=>{
-        const sel = row.querySelector('select');
-        return sel && sel.value === row.dataset.ans;
-      });
-    }
-    else if(type === 'fill'){
-      const ans = normalize(fs.dataset.answer||'');
-      const inp = fs.querySelector('input[type="text"]');
-      const val = normalize(inp.value);
-      isCorrect = ans && (val === ans || (ans.length>4 && val.includes(ans)));
-    }
-
-    // vizuális visszajelzés
-    fs.style.borderColor = isCorrect ? '#2b6443' : '#6b2d2a';
-    fs.style.background = isCorrect ? 'rgba(46, 204, 113, .08)' : 'rgba(231, 76, 60, .06)';
-    return isCorrect;
-  }
-
-  function evaluateRoom(roomEl){
-    const fieldsets = Array.from(roomEl.querySelectorAll('fieldset.q'));
-    const results = fieldsets.map(fs => validateFieldset(fs, roomEl));
-    const allCorrect = results.every(Boolean);
-
-    // ha ez a döntő szoba (8.), akkor a legutolsó (data-final="1") önállóan dönt
-    if(roomEl.dataset.room === '8'){
-      const finalFs = roomEl.querySelector('fieldset.q[data-final="1"]');
-      if(finalFs){
-        // akkor értékeljük, ha MINDEN sora meg van válaszolva
-        const rows = Array.from(finalFs.querySelectorAll('.pairrow'));
-        const allAnswered = rows.every(row => !!row.querySelector('input[type="radio"]:checked'));
-        if(allAnswered){
-          const ok = validateFieldset(finalFs, roomEl);
-          // ha sikerült, adjunk pontot és gratuláljunk; ha nem, sajnálom
-          if(ok){
-            state.score += 10;
-            setProgress();
-            setTimeout(()=>endGame(true), 600);
-          }else{
-            setTimeout(()=>endGame(false), 600);
-          }
-        }
-        return; // a 8. szobában nem automatikus továbblépés (mert ez a vége)
-      }
-    }
-
-    // egyéb szobák: ha minden helyes, lépjünk automatikusan tovább
-    const res = roomEl.querySelector('.result');
-    if(allCorrect){
-      if(!roomEl.dataset.scored){
-        state.score += 10;
-        roomEl.dataset.scored = '1';
-        setProgress();
-      }
-      res.textContent = '✔️ Minden helyes! A zár kattan…';
-      res.className = 'result ok';
-      toast('🔓 Ajtó nyitva – továbblépés…');
-      const current = Number(roomEl.dataset.room);
-      if(current < TOTAL_ROOMS){
-        setTimeout(()=>showRoom(current+1), 800);
-      }else{
-        // elvileg nem jutunk ide, mert a 8. szoba külön kezeli a befejezést
-        setTimeout(()=>endGame(true), 800);
-      }
-    }else{
-      // részben helyes: csak visszajelzés
-      const good = results.filter(Boolean).length;
-      const total = results.length;
-      res.textContent = ❌ ${good}/${total} feladat jó. Javíts a piros keretes részeken!;
-      res.className = 'result bad';
-    }
-  }
-
-  // ---------- ESEMÉNYEK ----------
-  function wireInteractions(){
-    // minden bemenet változására értékeljük az aktuális szobát
-    $('.room').forEach(room=>{
-      room.addEventListener('change', ()=>evaluateRoom(room));
-      room.addEventListener('keyup', (e)=>{
-        const t = e.target;
-        if(t.tagName==='INPUT' && t.type==='text'){ evaluateRoom(room); }
-      });
-    });
-    $('#resetBtn').addEventListener('click', resetGame);
-    $('#retry').addEventListener('click', ()=>{
-      $('#timeout').style.display = 'none';
-      resetGame();
-    });
-    $('#retry2').addEventListener('click', resetGame);
-  }
-
-  // ---------- INDÍTÁS ----------
-  setHeroImages();
-  setProgress();
-  startTimer();
-  wireInteractions();
-
-  // ARIA: szobacímek élő régióként
-  $('.room h2').forEach(h=>h.setAttribute('aria-live','polite'));
-
-})();
 </script>
+
 </body>
-/html>
+</html>
